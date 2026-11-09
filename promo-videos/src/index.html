@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="ui.js"></script>
+<script src="shared.js"></script>
+<script src="v1.js"></script>
+<script src="v2.js"></script>
+<script src="v3.js"></script>
+<script src="v4.js"></script>
+<script>
+const q = new URLSearchParams(location.search); const VID = q.get('v') || '1';
+const cv = document.getElementById('c'); const g = cv.getContext('2d');
+window.ready = (async () => {
+  await loadAssets();
+  try { const r = await fetch('../audio/v' + VID + '.vo.json'); if (r.ok) VO_DATA = await r.json(); } catch (e) {}
+  VIDEOS[VID].vo = VO_DATA;
+  return true;
+})();
+window.rf = (f) => { renderFrame(VID, f, g); return true; };
+window.dur = () => VIDEOS[VID].duration;
+</script></body></html>
