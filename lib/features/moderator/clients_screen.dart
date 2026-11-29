@@ -637,6 +637,8 @@ class _RegistrationDraftsScreenState extends State<RegistrationDraftsScreen> {
           return ListView(
             padding: const EdgeInsets.all(12),
             children: [
+              _DraftStats(all: all),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   ChoiceChip(
@@ -668,4 +670,62 @@ class _RegistrationDraftsScreenState extends State<RegistrationDraftsScreen> {
       ),
     ),
   );
+}
+
+/// Тіркелу санауышы: қанша адам бастады, қаншасы аяқтамай қалды, қаншасы
+/// аяқтады. Сервер аяқталғандарды 30 күн, үзілгендерді 90 күн сақтайды.
+class _DraftStats extends StatelessWidget {
+  final List<Map<String, dynamic>> all;
+  const _DraftStats({required this.all});
+
+  @override
+  Widget build(BuildContext context) {
+    final unfinished = all.where((r) => r['completed_at'] == null).toList();
+    final started = all.length;
+    final done = started - unfinished.length;
+    final uClients = unfinished.where((r) => r['role'] == 'client').length;
+    final uExecutors = unfinished.where((r) => r['role'] == 'executor').length;
+    final pct = started == 0 ? 0 : (unfinished.length * 100 / started).round();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: StatTile(
+                icon: Icons.how_to_reg_outlined,
+                label: t('Бастағандар'),
+                value: '$started',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatTile(
+                icon: Icons.hourglass_bottom_rounded,
+                color: Gz.danger,
+                label: t('Аяқтамағандар'),
+                value: '${unfinished.length}',
+                hint: '$pct%',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: StatTile(
+                icon: Icons.task_alt_rounded,
+                color: Gz.success,
+                label: t('Аяқтағандар'),
+                value: '$done',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '${t('Аяқтамағандар')}: ${t('Клиент')} — $uClients · '
+          '${t('Орындаушы')} — $uExecutors',
+          style: TextStyle(fontSize: 12, color: Gz.textSecondary),
+        ),
+      ],
+    );
+  }
 }
